@@ -88,4 +88,22 @@ if(d.e.length)box.append(btn(all?'Only cards due now':'Practise all cards',()=>{
 $('madd').onclick=()=>{const q=$('mq').value.trim();if(!q){$('mq').focus();return}d.e.push({s:$('ms').value,q,a:$('ma').value.trim(),due:Date.now(),ok:0});save();$('mq').value=$('ma').value='';mistakes()};
 mistakes();
 [['Macbeth','Macbeth|Lady Macbeth|Banquo|Macduff|Duncan|Malcolm|The witches','Ambition|Guilt|Supernatural|Kingship|Fate and free will|Violence|Appearance and reality|Gender'],['An Inspector Calls','Inspector Goole|Mr Birling|Mrs Birling|Sheila|Eric|Gerald|Eva Smith','Responsibility|Class|Gender|Age and generations|Guilt|Power'],['A Christmas Carol','Scrooge|Marley|Bob Cratchit|Tiny Tim|Fred|Fezziwig|Ghost of Christmas Past|Ghost of Christmas Present|Ghost of Christmas Yet to Come','Redemption|Poverty|Greed|Family|Christmas spirit|Social responsibility']].forEach(([book,...g])=>g.forEach((items,j)=>{const t=book+': '+['characters','themes'][j];$('lit').append(el('h3','',t),...items.split('|').map(x=>{const l=el('label',''),c=el('input',''),k=t+':'+x;c.type='checkbox';c.style.width='auto';c.checked=!!d.k[k];c.onchange=()=>{d.k[k]=c.checked;save()};l.append(c,x);return l}))}));
+d.st=d.st||{};
+const box=el('div','');secs[1].prepend(box);const sk=el('h2','');secs[0].prepend(sk);
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<90;i++){const p=el('div','');p.style.cssText=`position:fixed;top:-12px;left:${Math.random()*100}vw;width:8px;height:14px;pointer-events:none;z-index:9;background:hsl(${Math.random()*360} 85% 58%)`;document.body.append(p);p.animate([{transform:'none'},{transform:`translate(${Math.random()*120-60}px,105vh) rotate(${Math.random()*900}deg)`}],{duration:1400+Math.random()*1600,easing:'ease-in'}).onfinish=()=>p.remove()}}
+const PTS=[[40,370],[260,320],[60,250],[260,180],[60,110],[220,40]],STOPS=[['Start',0],['Warm up',25],['Getting going',75],['Halfway',150],['Exam ready',250],['All 9s',400]];
+let last=null;
+function game(){const t=new Date(),key=t.toDateString(),mine=[];let on=false;for(const e of $('plan').children){if(e.tagName=='H3')on=e.textContent.includes('(today)');else if(on)mine.push(e.querySelector('input').checked)}
+if(mine.length&&mine.every(Boolean)){if(!d.st[key]){d.st[key]=1;save();confetti()}}else if(d.st[key]){delete d.st[key];save()}
+const day=new Date(t);if(!d.st[key])day.setDate(day.getDate()-1);let n=0;while(d.st[day.toDateString()]){n++;day.setDate(day.getDate()-1)}
+sk.textContent='🔥 '+n+' day streak';
+const yes=o=>Object.values(o).filter(Boolean).length;
+const xp=Object.values(d.w).reduce((a,w)=>a+yes(w),0)+2*yes(d.k)+5*Object.values(d.q).filter(v=>v==2).length+5*Object.values(d.m).filter(v=>v.s!=='').length;
+let i=0;while(i<5&&xp>=STOPS[i+1][1])i++;
+const f=i<5?(xp-STOPS[i][1])/(STOPS[i+1][1]-STOPS[i][1]):0,a=PTS[i],b=PTS[Math.min(i+1,5)];
+box.innerHTML=`<svg viewBox="0 0 320 400" role="img" aria-label="Grade 9 map, ${xp} points"><polyline points="${PTS.join(' ')}" fill="none" stroke="#8890b0" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/><polyline points="${PTS.join(' ')}" fill="none" stroke="#f2b705" stroke-width="3" stroke-dasharray="8 8"/>`+PTS.map((p,j)=>`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="${j<=i?'#2fa36b':'#8890b0'}"/><text x="${p[0]}" y="${p[1]+28}" text-anchor="middle">${STOPS[j][0]}</text>`).join('')+`<text x="${a[0]+(b[0]-a[0])*f}" y="${a[1]+(b[1]-a[1])*f}" font-size="32" text-anchor="middle">🏃</text></svg><p>${xp} points. ${i<5?STOPS[i+1][1]-xp+' to reach '+STOPS[i+1][0]+'.':'You made it to the end of the road.'}</p>`;
+if(last!==null&&i>last)confetti();last=i}
+['click','change','input'].forEach(e=>document.addEventListener(e,()=>setTimeout(game)));
+document.addEventListener('visibilitychange',()=>setTimeout(game));
+game();
 </script></body></html>
