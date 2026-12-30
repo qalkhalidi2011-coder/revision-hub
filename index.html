@@ -22,12 +22,13 @@ progress{width:100%;height:14px;accent-color:#2fa36b}
 label{display:flex;gap:10px;background:var(--card);border-radius:10px;padding:10px;margin:6px 0}label:has(:checked){background:var(--g)}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>Road to all 9s</h1>
-<nav><button>Week</button><button>Road</button><button>Papers</button><button>English</button><button>Mistakes</button></nav>
+<nav><button>Week</button><button>Road</button><button>Papers</button><button>English</button><button>Mistakes</button><button>Fun</button></nav>
 <section><h2 id="wk"></h2><button id="swap">Switch A / B</button><div id="plan"></div></section>
 <section hidden><p id="days"></p><ol id="road"></ol></section>
 <section hidden><p>Type your mark next to any paper. It saves itself. The newest papers may only be available through your teacher.</p><select id="sub" aria-label="Subject"></select><svg id="chart" viewBox="0 0 320 190" role="img" aria-label="Scores in the order entered"></svg><p id="trend"></p><div id="list"></div></section>
 <section hidden><h2>Language: master each question</h2><p>Tap to move a question from not started, to practising, to mastered.</p><progress id="bar" max="10" value="0" aria-label="Questions mastered"></progress><p id="done" aria-live="polite"></p><div id="lang"></div><h2>Literature quote bank</h2><div id="lit"></div></section>
 <section hidden><h2>Mistake flashcards</h2><p>Each mistake becomes a card. Get it right twice, two weeks apart, and it’s cleared.</p><select id="ms" aria-label="Subject"></select><input id="mq" style="width:100%;margin-top:8px" placeholder="What did you get wrong?" aria-label="What did you get wrong?"><input id="ma" style="width:100%;margin-top:8px" placeholder="The right answer" aria-label="The right answer"><button id="madd" style="width:100%;margin-top:8px;border-color:var(--hi)">Save mistake</button><p id="mn" aria-live="polite"></p><div id="ml"></div></section>
+<section hidden><style>nav{gap:4px}nav button{padding:10px 1px;font-size:.8rem;min-width:0}#city{display:flex;align-items:flex-end;gap:6px;height:220px;overflow-x:auto;background:linear-gradient(#0d1033,#3b2a6b);border-radius:12px;padding:8px 8px 0}#city div{flex:0 0 42px;background:repeating-linear-gradient(#20264a 0 4px,#ffd84d 4px 10px,#20264a 10px 14px);border:6px solid #20264a;border-bottom:0;transition:height 1s}#env{display:block;width:100%;font-size:5rem;background:linear-gradient(135deg,#ffe58a,#d99a00);color:#3a2a00}</style><h2>9s City</h2><p>Start a focus session and watch your tower rise. Give up early and it falls.</p><div id="city"></div><p id="clock" aria-live="off"></p><select id="mins" aria-label="Session length"><option value="10">10 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option></select><button id="go" style="width:100%;margin-top:8px;border-color:var(--hi)"></button><h2>Results Day simulator</h2><p>Just pretend, for when you need a boost.</p><button id="env" aria-label="Open the results envelope">✉️</button><div id="res" aria-live="polite"></div></section>
 </main><script>
 let d={};try{d=JSON.parse(localStorage.getItem('gcse'))||{}}catch(e){}
 d.k=d.k||{};d.m=d.m||{};d.q=d.q||{};
@@ -106,4 +107,13 @@ if(last!==null&&i>last)confetti();last=i}
 ['click','change','input'].forEach(e=>document.addEventListener(e,()=>setTimeout(game)));
 document.addEventListener('visibilitychange',()=>setTimeout(game));
 game();
+d.c=d.c||[];
+function city(){const r=d.r9;let p=0;if(r){p=(Date.now()-r.t)/(r.m*6e4);if(p>=1){d.c.push(r.m);delete d.r9;save();confetti();return city()}}
+const c=$('city');while(c.children.length>d.c.length+(r?1:0))c.lastChild.remove();
+[...d.c,...(r?[r.m]:[])].forEach((m,i)=>{const b=c.children[i]||c.appendChild(el('div',''));b.style.height=(r&&i==d.c.length?Math.max(6,Math.floor(p*10)*10)/100:1)*(60+m*3)+'px'});
+const s=r?Math.ceil((1-p)*r.m*60):0;$('clock').textContent=r?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left. Phone down, keep going!':d.c.length+' towers built.';$('go').textContent=r?'Give up (tower falls)':'Start building 🏗️';$('mins').disabled=!!r}
+$('go').onclick=()=>{if(d.r9){const b=$('city').lastChild;delete d.r9;save();$('go').disabled=true;b.animate([{transform:'none'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'translateY(100%) rotate(30deg)',opacity:0}],{duration:1200}).onfinish=()=>{$('go').disabled=false;city()};return}d.r9={t:Date.now(),m:+$('mins').value};save();city();$('city').scrollLeft=1e5};
+city();setInterval(()=>{if(d.r9)city()},1000);
+let opening;$('env').onclick=()=>{if(opening)return;opening=1;$('res').replaceChildren(el('h2','','Drumroll... 🥁'));$('env').animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'}],{duration:120,iterations:20,direction:'alternate'});
+setTimeout(()=>{$('env').textContent='🎉';$('res').replaceChildren();['Biology','Chemistry','Physics','Maths','English Language','English Literature','Geography','Business','French'].forEach((n,i)=>setTimeout(()=>{const row=el('div','row');row.append(el('span','',n),el('h2','','9'));$('res').append(row);confetti();if(i==8){$('res').append(el('h2','','ALL 9s!!! 🏆 Now go and earn them.'));opening=0}},i*600))},2400)};
 </script></body></html>
